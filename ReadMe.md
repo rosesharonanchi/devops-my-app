@@ -1,145 +1,185 @@
 
-# DevOps My App
+# Dockerized Web Application – End-to-End CI/CD Pipeline
 
-### A Customized Frontend Application Containerized with Docker and Automated with GitHub Actions
+![Docker](https://img.shields.io/badge/Docker-Containerization-2496ED?logo=docker&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?logo=githubactions&logoColor=white)
+![Nginx](https://img.shields.io/badge/Nginx-Web_Server-009639?logo=nginx&logoColor=white)
+![Render](https://img.shields.io/badge/Render-Cloud_Deployment-purple?logo=render)
+![UptimeRobot](https://img.shields.io/badge/UptimeRobot-Monitoring-green)
 
-## Project Overview
+## Overview
 
-DevOps My App is a customized frontend website built from a ThemeForest template and enhanced with Docker containerization and CI/CD automation using GitHub Actions.
+This project demonstrates an end-to-end DevOps implementation for building, containerizing, deploying, and monitoring a web application.
 
-The project demonstrates the practical implementation of DevOps principles, starting from frontend customization, containerization, and application deployment to automating the build and delivery process.
+It integrates GitHub, Docker, Docker Hub, GitHub Actions, Render, and UptimeRobot to automate application delivery from source code changes to cloud deployment and availability monitoring.
 
-Initially, the application was built and deployed manually using Docker commands. To eliminate repetitive manual operations and improve the deployment workflow, GitHub Actions was introduced to automate the Docker image build and configured delivery process.
+## Architecture
 
-## Project Objectives
+```text
+Developer
+    |
+    v
+GitHub Repository
+    |
+    v
+GitHub Actions
+    |
+    v
+Docker Image Build
+    |
+    v
+Docker Hub Registry
+    |
+    v
+Render Deployment
+    |
+    v
+Live Web Application
+    |
+    v
+UptimeRobot Monitoring
+```
 
-The main objectives of this project are to:
-
-- Customize an existing ThemeForest website template.
-- Package the frontend application into a Docker image.
-- Run the application inside a Docker container.
-- Expose the application through a host port for browser access.
-- Automate the Docker build and delivery process using GitHub Actions.
-- Understand and implement a practical CI/CD workflow.
-
-## Technologies Used
+## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| HTML5 | Website structure |
-| CSS3 | Website styling |
-| JavaScript | Frontend functionality |
-| ThemeForest | Original website template |
+| Git and GitHub | Version control and source management |
 | Docker | Application containerization |
-| Nginx | Web server for serving the frontend |
-| Git | Version control |
-| GitHub | Source code repository |
+| Docker Hub | Container image registry |
 | GitHub Actions | CI/CD automation |
+| Nginx Alpine | Web server |
+| Render | Cloud deployment |
+| UptimeRobot | Application monitoring |
+| HTML, CSS, JavaScript | Frontend development |
 
-## Project Structure
+## Repository Structure
 
 ```text
-devops-my-app/
-│
-├── css/                  # Website stylesheets
-├── img/                  # Website images and assets
-├── js/                   # JavaScript files
+dockerized-webapp-cicd-pipeline/
 │
 ├── .github/
-│   └── workflows/        # GitHub Actions workflows
-│
-├── .dockerignore         # Excludes unnecessary files from Docker builds
-├── Dockerfile            # Docker image build instructions
-├── index.html            # Main application entry point
-├── Docs.md               # Detailed project documentation
-└── README.md             # Project overview
+│   └── workflows/
+│       └── docker-build.yml
+├── css/
+├── img/
+├── js/
+├── Dockerfile
+├── index.html
+├── README.md
+└── Docs.md
 ```
 
-## Docker Implementation
+## Key Features
 
-The application was containerized using Docker and Nginx.
+- Git branching and pull request workflow.
+- Docker-based application containerization.
+- Automated Docker image builds using GitHub Actions.
+- Automated image publishing to Docker Hub.
+- Image versioning using `latest` and commit SHA tags.
+- Automated Render deployment using a deploy hook.
+- UptimeRobot availability monitoring.
+- Email notifications for downtime and service recovery.
 
-### 1. Build the Docker Image
+## Getting Started
+
+### Prerequisites
+
+- [Git](https://git-scm.com/)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- GitHub account
+- Docker Hub account
+
+### Clone the Repository
 
 ```bash
-docker build -t devops-my-app:1.0 .
+git clone https://github.com/rosesharonanchi/dockerized-webapp-cicd-pipeline.git
+cd dockerized-webapp-cicd-pipeline
 ```
 
-This command builds a Docker image using the instructions defined in the Dockerfile.
-
-- `docker build`: Builds a Docker image.
-- `-t`: Assigns a name and tag to the image.
-- `devops-my-app`: Image name.
-- `1.0`: Image version tag.
-- `.`: Uses the current directory as the build context.
-
-### 2. Run the Docker Container
+### Build the Docker Image
 
 ```bash
-docker run -d -p 8080:80 --name devops-my-app-container devops-my-app:1.0
+docker build -t dockerized-webapp-cicd-pipeline:latest .
 ```
 
-This command creates and starts a container from the previously built image.
+### Run the Application
 
-- `-d`: Runs the container in the background.
-- `-p 8080:80`: Maps host port 8080 to container port 80.
-- `--name`: Assigns a name to the container.
-- `devops-my-app:1.0`: Specifies the image used to create the container.
+```bash
+docker run -d -p 8080:80 --name webapp-container dockerized-webapp-cicd-pipeline:latest
+```
 
-### 3. Access the Application
+Access the application at `http://localhost:8080`.
 
-Once the container is running, the application can be accessed through:
+## Docker Configuration
 
-http://localhost:8080
+The application uses Nginx Alpine to serve the website.
 
-Docker forwards requests from port 8080 on the host machine to port 80 inside the container, where Nginx serves the application.
+```dockerfile
+FROM nginx:alpine
+COPY . /usr/share/nginx/html
+EXPOSE 80
+```
 
-## CI/CD Automation with GitHub Actions
+## CI/CD Pipeline
 
-Initially, the Docker image had to be rebuilt and the container recreated manually whenever the application was updated.
+The GitHub Actions workflow is located at:
 
-To improve this process, GitHub Actions was introduced to automate the CI/CD workflow.
+`.github/workflows/docker-build.yml`
 
-The automated workflow is designed to:
+The pipeline:
 
-1. Detect changes pushed to the configured GitHub branch.
-2. Check out the latest source code.
-3. Build the Docker image.
-4. Publish the image to the configured container registry, if enabled.
-5. Execute the configured deployment process, if enabled.
+1. Checks out the repository.
+2. Configures Docker Buildx.
+3. Authenticates with Docker Hub using GitHub repository secrets.
+4. Builds the Docker image.
+5. Publishes the image to Docker Hub on pushes to `main`.
+6. Triggers Render deployment after successful image publishing.
 
-This reduces repetitive manual operations and provides a more consistent application delivery process.
+Pull requests targeting `main` build the image for validation without publishing it.
 
-## Key DevOps Concepts Demonstrated
+### Docker Image
 
-- Docker image creation and management.
-- Docker containerization.
-- Docker port mapping.
-- Dockerfile configuration.
-- Docker build context and `.dockerignore`.
-- Git version control and GitHub repository management.
-- CI/CD pipeline automation.
-- GitHub Actions workflow configuration.
-- Automated application build and delivery.
+```text
+rosesharon/dockerized-webapp-cicd-pipeline:latest
+```
 
-## Future Improvements
+### GitHub Actions Secrets
 
-Potential improvements include:
+Configure these under **GitHub Repository → Settings → Secrets and variables → Actions**.
 
-- Implement automated application testing.
-- Integrate Docker image vulnerability scanning.
+| Secret | Purpose |
+|---|---|
+| `DOCKERHUB_USERNAME` | Docker Hub username |
+| `DOCKERHUB_TOKEN` | Docker Hub access token |
+| `RENDER_DEPLOY_HOOK` | Render deployment hook |
 
-## Project Documentation
+## Deployment and Monitoring
 
-For a detailed explanation of the implementation process, challenges, commands, and lessons learned, see [Docs.md](Docs.md).
+The application is deployed on Render using the Docker image published to Docker Hub.
+
+**Live Application:** [View Deployed Website](https://dockerized-webapp-cicd-pipeline.onrender.com)
+
+UptimeRobot monitors the public application endpoint and provides availability checks, downtime detection, and email notifications.
+
+## Project Resources
+
+| Resource | Link |
+|---|---|
+| GitHub Repository | [Source Code](https://github.com/rosesharonanchi/dockerized-webapp-cicd-pipeline) |
+| Docker Hub | [Container Image](https://hub.docker.com/r/rosesharon/dockerized-webapp-cicd-pipeline) |
+| Live Application | [Render Deployment](https://dockerized-webapp-cicd-pipeline.onrender.com) |
+
+## Documentation
+
+See [Docs.md](Docs.md) for detailed technical documentation and implementation configuration.
+
+## Conclusion
+
+This project demonstrates an automated DevOps workflow integrating source control, containerization, CI/CD, container image publishing, cloud deployment, and application monitoring.
 
 ## Author
 
-**Project:** DevOps My App
+**Rose Sharon Anchi**
 
-**Focus:** Frontend Development, Docker, Containerization and CI/CD Automation.
-
----
-
-*This project was developed as a practical demonstration of DevOps principles and continuous integration and delivery.*
-
+[GitHub Profile](https://github.com/rosesharonanchi)
