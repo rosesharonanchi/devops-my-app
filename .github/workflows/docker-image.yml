@@ -41,3 +41,15 @@ jobs:
              ${{ secrets.DOCKERHUB_USERNAME }}/dockerized-webapp-cicd-pipeline:latest
              ${{ secrets.DOCKERHUB_USERNAME }}/dockerized-webapp-cicd-pipeline:${{ github.sha }}
           platforms: linux/amd64
+
+   # 5 Automate render deployment
+      - name: Trigger Render deployment
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          curl --fail --silent --show-error \
+            --request POST "$RENDER_DEPLOY_HOOK"
+
+
+      
